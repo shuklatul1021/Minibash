@@ -1,11 +1,8 @@
-
 #include "db.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-
-
 
 int read_user(int fd , struct db_file_header *db_header , struct user_data **new_user){
     if(fd == -1){

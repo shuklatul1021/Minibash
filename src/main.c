@@ -29,9 +29,9 @@ int main(int argc , char *argv[]){
 
     bool is_new_file = false;
     bool is_help = false;
-    bool isTermialActive = false;
+    bool isTerminalActive = false;
 
-    while ((input = getopt(argc , argv , ":u:p:hc:ob:")) != -1)
+    while ((input = getopt(argc , argv , ":u:p:hc:bo:")) != -1)
     { 
         switch(input){
             case 'u':
@@ -41,7 +41,7 @@ int main(int argc , char *argv[]){
                 password = optarg;
                 break;
             case 'b':
-                isTermialActive = true;
+                isTerminalActive = true;
                 break;
             case 'o':
                 filename = optarg;
@@ -79,7 +79,7 @@ int main(int argc , char *argv[]){
             return -1;
         }
 
-    }else{
+    }else if(filename != NULL){
         user_database_file_fd = open_db_file(filename);
         if(user_database_file_fd == -1){
             printf("Error While Opening Database File\n");
@@ -93,24 +93,29 @@ int main(int argc , char *argv[]){
         }
     }
 
-    if(read_user(user_database_file_fd , file_header , &user) == -1){
+    if(filename != NULL){
+        printf("The Database File Has Been Opened Successfully\n");
+        if(read_user(user_database_file_fd , file_header , &user) == -1){
         printf("Error While Accessing User File");
         return -1;
     }
+    }
 
     if(username && password){
-        int realcount = file_header->user_count + 1;
-        user = realloc(user , realcount * sizeof(struct user_data));
+        file_header->user_count++; 
+        user = realloc(user , file_header->user_count * sizeof(struct user_data));
         int file = add_user(username , password , file_header , user);
         if(file == -1){
             printf("Error while Creating your Account");
         }
     }
 
-    output_file(user_database_file_fd, file_header, user);
-    close(user_database_file_fd);
-
-    while(1){
+    if(filename != NULL){
+        output_file(user_database_file_fd, file_header, user);
+         close(user_database_file_fd);
+    }
+  
+    while(isTerminalActive != false){
         input_line = readline("minibash:$>");
 
         if(input_line[0] != '\0'){
@@ -124,8 +129,8 @@ int main(int argc , char *argv[]){
         system(input_line);
     }
 
-    // free(file_header);
-    // free(user);
+    free(file_header);
+    free(user);
 
     return 0;
     

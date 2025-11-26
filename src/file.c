@@ -52,6 +52,7 @@ int open_db_file(char *filename){
 }
 
 int create_header(int fd , struct db_file_header **db_header){
+    printf("Inside The Creater Header\n");
     struct db_file_header *header = calloc(1 , sizeof(struct db_file_header));
     if(header == NULL){
         printf("Error While Allocating Memory For File Header");
@@ -131,6 +132,7 @@ void output_file(int fd , struct db_file_header *db_header, struct user_data *us
     lseek(fd , 0 , SEEK_SET);
     write(fd , db_header , sizeof(struct db_file_header));
 
+    printf("Writing Users Back To The File For UserDetails\n");
     int i = 0;
     for(i = 0 ; i < realcount ; i++){
         write(fd , &user[i] , sizeof(struct user_data));
